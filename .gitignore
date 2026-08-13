@@ -1,0 +1,16 @@
+# User-provided artwork and local runtime state
+artwork/
+runtime/
+release/
+examples/live-preview.png
+*.log
+*.tmp
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Release output
+dist/

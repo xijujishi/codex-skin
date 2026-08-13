@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a skin, launcher, restore, or compatibility problem.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not upload private artwork, account data, logs containing local paths, or secrets.
+  - type: input
+    id: codex-version
+    attributes:
+      label: Codex version
+      placeholder: e.g. 26.x
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where did it fail?
+      options:
+        - Apply
+        - App restart / auto mode
+        - Status verification
+        - Restore
+        - Layout or controls
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: Include the exact error after removing private paths and account information.
+    validations:
+      required: true

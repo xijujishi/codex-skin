@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Skin demo</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 1600px; height: 960px; overflow: hidden; color: #efffff; background: #07151f; }
+    .app { position: relative; display: grid; grid-template-columns: 260px 1fr; width: 100%; height: 100%; background: radial-gradient(circle at 84% 8%, rgba(255,111,159,.16), transparent 23%), linear-gradient(145deg,#06131d,#0a2633 52%,#071923); }
+    .side { z-index: 3; padding: 26px 18px; background: linear-gradient(180deg,rgba(5,22,34,.99),rgba(8,38,50,.97)); border-right: 1px solid rgba(94,231,221,.34); box-shadow: 10px 0 30px rgba(0,0,0,.25); }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; font-size: 19px; font-weight: 700; }
+    .mark { width: 25px; height: 25px; border: 1px solid #5ee7dd; border-radius: 8px; box-shadow: 0 0 16px rgba(94,231,221,.35); }
+    .section { margin: 23px 0 8px; color: #7db7bc; font: 600 11px/1.2 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+    .item { margin: 5px 0; padding: 10px 12px; border-radius: 10px; color: #d7edef; font-size: 14px; }
+    .item.active { color: #f4ffff; background: linear-gradient(90deg,rgba(94,231,221,.2),rgba(255,111,159,.13)); box-shadow: inset 0 0 0 1px rgba(94,231,221,.27); }
+    .main { position: relative; min-width: 0; overflow: hidden; }
+    .art { position: absolute; z-index: 0; inset: 0 0 0 43%; opacity: .42; background: linear-gradient(90deg,#07151f 0%,rgba(7,21,31,.68) 16%,transparent 46%),url("demo-art.png") center/cover no-repeat; mask-image: linear-gradient(90deg,transparent,rgba(0,0,0,.78) 19%,#000 42%); }
+    .grid { position: absolute; z-index: 1; inset: 0; opacity: .16; pointer-events: none; background-image: linear-gradient(rgba(94,231,221,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(94,231,221,.09) 1px,transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(90deg,transparent 16%,#000 70%); }
+    header { position: relative; z-index: 4; display: flex; align-items: center; height: 58px; padding: 0 28px; background: linear-gradient(90deg,rgba(6,27,39,.97),rgba(9,52,59,.91),rgba(48,34,56,.86)); border-bottom: 1px solid rgba(94,231,221,.25); }
+    header b { font-size: 14px; }
+    .status { margin-left: auto; padding-right: 12px; text-align: right; border-right: 2px solid #ff6f9f; }
+    .status strong { display:block; font: 700 11px/1.2 ui-monospace,monospace; letter-spacing:.18em; }
+    .status small { color:#5ee7dd; font: 600 9px/1.2 ui-monospace,monospace; letter-spacing:.1em; }
+    .content { position: relative; z-index: 3; width: min(760px,calc(100% - 80px)); margin: 74px 0 0 62px; }
+    .eyebrow { color:#5ee7dd; font:600 11px/1.2 ui-monospace,monospace; letter-spacing:.17em; }
+    h1 { max-width: 610px; margin: 15px 0 17px; font-size: 46px; line-height: 1.03; letter-spacing:-.045em; }
+    .lead { max-width: 600px; color:#b8d8dc; font-size:17px; line-height:1.65; }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:38px; }
+    .card { min-height:126px; padding:18px; border:1px solid rgba(94,231,221,.28); border-radius:18px; background:linear-gradient(145deg,rgba(10,47,60,.82),rgba(6,25,38,.88)); box-shadow:0 10px 25px rgba(0,0,0,.2); }
+    .card em { display:block; color:#ff8bae; font:700 11px/1 ui-monospace,monospace; font-style:normal; }
+    .card b { display:block; margin-top:14px; font-size:15px; }
+    .card p { margin:7px 0 0; color:#9ec7cb; font-size:12px; line-height:1.45; }
+    .composer { position:absolute; z-index:5; left:62px; bottom:48px; width:700px; min-height:105px; padding:19px 22px; border:2px solid rgba(94,231,221,.45); border-radius:22px; background:radial-gradient(circle at 88% 20%,rgba(255,111,159,.12),transparent 27%),linear-gradient(145deg,rgba(8,41,53,.97),rgba(5,23,36,.98)); box-shadow:0 12px 30px rgba(0,0,0,.34); }
+    .prompt { color:#abc9cd; font-size:14px; }
+    .controls { display:flex; align-items:center; margin-top:24px; color:#7fb2b7; font-size:12px; }
+    .send { margin-left:auto; width:31px; height:31px; border-radius:50%; background:linear-gradient(145deg,#4bded4,#df4f82); box-shadow:0 5px 13px rgba(0,0,0,.35); }
+    .spark { position:absolute; z-index:2; width:5px; height:5px; border-radius:50%; background:#d8fffd; box-shadow:0 0 11px 3px rgba(94,231,221,.62); }
+    .s1{left:42%;top:18%}.s2{left:64%;top:11%}.s3{left:79%;top:43%}.s4{left:58%;top:74%}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="logo"><span class="mark"></span>Codex</div>
+      <div class="item">＋ New task</div>
+      <div class="section">Projects</div>
+      <div class="item active">Codex Skin</div>
+      <div class="item">Design system</div>
+      <div class="item">Personal tools</div>
+      <div class="section">Recent</div>
+      <div class="item">Apply a new image</div>
+      <div class="item">Verify the skin</div>
+      <div class="item">Restore original UI</div>
+    </aside>
+    <main class="main">
+      <div class="art"></div><div class="grid"></div>
+      <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>
+      <header><b>Codex Skin · Local preview</b><span class="status"><strong>ONE CLICK SKIN</strong><small>LOCAL · REVERSIBLE</small></span></header>
+      <section class="content">
+        <div class="eyebrow">ONE IMAGE IN · A NEW CODEX OUT</div>
+        <h1>Give Codex a face that feels like yours.</h1>
+        <p class="lead">Drop in a local image. Codex Skin applies the visual layer, checks the controls, and keeps a clean route back to the original interface.</p>
+        <div class="steps">
+          <div class="card"><em>01</em><b>Choose an image</b><p>PNG, JPG, WEBP, GIF or BMP. Nothing is uploaded.</p></div>
+          <div class="card"><em>02</em><b>Apply once</b><p>The launcher handles restart, injection and verification.</p></div>
+          <div class="card"><em>03</em><b>Restore anytime</b><p>One shortcut removes the live skin without touching Codex files.</p></div>
+        </div>
+      </section>
+      <div class="composer"><div class="prompt">Ask Codex to apply this image as my new skin…</div><div class="controls">Local image only <span class="send"></span></div></div>
+    </main>
+  </div>
+</body>
+</html>
