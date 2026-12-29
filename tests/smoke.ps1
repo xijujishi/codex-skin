@@ -16,7 +16,12 @@ $required = @(
   'apply-skin.cmd',
   'restore-skin.cmd',
   'assets\skin.css',
+  'assets\composer.js',
   'assets\renderer-inject.js',
+  'examples\composer.html',
+  'examples\composer.gif',
+  'tests\upgrade.ps1',
+  'tests\composer.mjs',
   'scripts\injector.mjs',
   'scripts\skin.ps1',
   'scripts\watch.ps1'
@@ -46,6 +51,10 @@ if ($node) {
   Assert ($LASTEXITCODE -eq 0) 'Node syntax check failed: scripts/injector.mjs'
   & $node --check (Join-Path $Root 'assets\renderer-inject.js')
   Assert ($LASTEXITCODE -eq 0) 'Node syntax check failed: assets/renderer-inject.js'
+  & $node --check (Join-Path $Root 'assets\composer.js')
+  Assert ($LASTEXITCODE -eq 0) 'Node syntax check failed: assets/composer.js'
+  & $node (Join-Path $PSScriptRoot 'composer.mjs')
+  Assert ($LASTEXITCODE -eq 0) 'Composer tests failed.'
 }
 
 $scriptText = Get-ChildItem -LiteralPath (Join-Path $Root 'scripts') -Recurse -File |
@@ -68,6 +77,8 @@ try {
     Remove-Item -LiteralPath $testRuntime -Recurse -Force
   }
 }
+
+& (Join-Path $PSScriptRoot 'upgrade.ps1')
 
 if ($failures.Count -gt 0) {
   $failures | ForEach-Object { Write-Error $_ }

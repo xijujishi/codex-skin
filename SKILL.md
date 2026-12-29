@@ -15,7 +15,17 @@ layer at runtime.
 - Windows 10 or 11.
 - The Microsoft Store version of Codex (`OpenAI.Codex`).
 - A local PNG, JPG, JPEG, WEBP, GIF, or BMP file supplied by the user.
-- PowerShell 5.1 or later.
+- Windows PowerShell 5.1 and Node.js 22+ with built-in WebSocket support.
+
+## Preview and upgrade
+
+Open `examples/composer.html` locally to try the animated composer without
+launching Codex. The preview switch only affects the example page.
+
+To keep the wallpaper from a previous release, wait for active tasks to finish,
+close Codex and run `scripts/skin.ps1 apply` in the new folder without
+`-Image`. Keep this folder in place so the shortcuts continue to work.
+Verify with a normal conversation and its composer visible.
 
 ## Apply
 

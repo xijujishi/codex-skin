@@ -47,7 +47,7 @@ html.codex-one-click-skin aside.app-shell-left-panel [aria-current="page"] {
   box-shadow: inset 0 0 0 1px rgba(94, 231, 221, .24) !important;
 }
 
-html.codex-one-click-skin main.main-surface {
+html.codex-one-click-skin main:is(.main-surface, [data-app-shell-main-surface]) {
   background: linear-gradient(180deg, rgba(5, 20, 31, .95), rgba(8, 31, 43, .96)) !important;
   border: 1px solid var(--skin-line) !important;
   border-right: 0 !important;
@@ -57,12 +57,12 @@ html.codex-one-click-skin main.main-surface {
   overflow: hidden !important;
 }
 
-html.codex-one-click-skin main.main-surface > header.app-header-tint {
+html.codex-one-click-skin header:is(.app-header-tint, [data-app-shell-titlebar]) {
   background: linear-gradient(90deg, rgba(6, 27, 39, .97), rgba(9, 52, 59, .91), rgba(48, 34, 56, .88)) !important;
   border-bottom: 1px solid rgba(94, 231, 221, .25) !important;
 }
 
-html.codex-one-click-skin header.app-header-tint [role="tab"],
+html.codex-one-click-skin header:is(.app-header-tint, [data-app-shell-titlebar]) [role="tab"],
 html.codex-one-click-skin .h-toolbar [role="tablist"] [role="tab"] {
   color: #f0ffff !important;
   opacity: 1 !important;
@@ -143,10 +143,9 @@ html.codex-one-click-skin [role="main"] {
 .skin-sparkles i:nth-child(4) { left: 88%; top: 42%; }
 .skin-sparkles i:nth-child(5) { left: 61%; top: 76%; }
 
-html.codex-one-click-skin .composer-surface-chrome {
+html.codex-one-click-skin :is(.composer-surface-chrome, [data-composer-surface], [data-composer-layout][data-composer-surface-variant]) {
   position: relative;
   z-index: 40 !important;
-  border: 2px solid rgba(94, 231, 221, .46) !important;
   border-radius: 22px !important;
   background:
     radial-gradient(circle at 88% 20%, rgba(255, 111, 159, .12), transparent 27%),
@@ -164,7 +163,7 @@ html.codex-one-click-skin button[class~="bg-token-foreground"] {
   color: white !important;
 }
 
-html.codex-one-click-skin .skin-home div:has(> [data-testid="home-icon"]) {
+html.codex-one-click-skin .skin-home div:has(> [data-testid="home-icon"], > .heading-xl[data-feature="game-source"] > [class~="group/title"]) {
   position: relative !important;
   isolation: isolate;
   width: calc(100% - 40px) !important;
@@ -202,7 +201,7 @@ html.codex-one-click-skin .skin-voice > * { position: relative; z-index: 1; }
 @media (max-width: 900px) {
   .skin-art { opacity: .3; background-position: 62% 28%; }
   .skin-badge { display: none; }
-  html.codex-one-click-skin .skin-home div:has(> [data-testid="home-icon"]) {
+  html.codex-one-click-skin .skin-home div:has(> [data-testid="home-icon"], > .heading-xl[data-feature="game-source"] > [class~="group/title"]) {
     width: calc(100% - 24px) !important;
     min-height: 220px !important;
     padding-left: 24px !important;

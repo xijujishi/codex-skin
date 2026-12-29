@@ -103,11 +103,18 @@ async function waitForTargets(port, timeoutMs) {
   let lastError;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`http://127.0.0.1:${port}/json/list`);
+      const response = await fetch(`http://127.0.0.1:${port}/json/list`, {
+        signal: AbortSignal.timeout(1800), redirect: "error",
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const targets = await response.json();
-      const pages = targets.filter((item) => item.type === "page" && item.url.startsWith("app://") &&
-        !item.url.includes("initialRoute=%2Favatar-overlay"));
+      const pages = targets.filter((item) => {
+        if (item.type !== "page" || !item.url?.startsWith("app://")) return false;
+        try {
+          return new URL(item.url).searchParams.get("initialRoute") !== "/avatar-overlay" &&
+            new URL(item.webSocketDebuggerUrl).origin === `ws://127.0.0.1:${port}`;
+        } catch { return false; }
+      });
       if (pages.length) return pages;
     } catch (error) {
       lastError = error;
@@ -117,20 +124,21 @@ async function waitForTargets(port, timeoutMs) {
   throw new Error(`No Codex renderer target on 127.0.0.1:${port}: ${lastError?.message ?? "timed out"}`);
 }
 
-async function loadPayload() {
-  const runtimeRoot = process.env.CODEX_SKIN_RUNTIME;
+async function loadPayload(runtimeRoot = process.env.CODEX_SKIN_RUNTIME) {
   if (!runtimeRoot) throw new Error("CODEX_SKIN_RUNTIME is not set");
-  const [css, template, settingsText, artwork] = await Promise.all([
+  const [css, template, composer, settingsText, artwork] = await Promise.all([
     fs.readFile(path.join(root, "assets", "skin.css"), "utf8"),
     fs.readFile(path.join(root, "assets", "renderer-inject.js"), "utf8"),
+    fs.readFile(path.join(root, "assets", "composer.js"), "utf8"),
     fs.readFile(path.join(runtimeRoot, "settings.json"), "utf8"),
     fs.readFile(path.join(runtimeRoot, "artwork.bin")),
   ]);
   const settings = JSON.parse(settingsText.replace(/^\uFEFF/, ""));
   const artDataUrl = `data:${settings.mimeType};base64,${artwork.toString("base64")}`;
   return template
-    .replace("__SKIN_CSS_JSON__", JSON.stringify(css))
-    .replace("__SKIN_ART_JSON__", JSON.stringify(artDataUrl));
+    .replace("__SKIN_COMPOSER_JS__", () => composer)
+    .replace("__SKIN_CSS_JSON__", () => JSON.stringify(css))
+    .replace("__SKIN_ART_JSON__", () => JSON.stringify(artDataUrl));
 }
 
 async function removeFromSession(session) {
@@ -138,6 +146,7 @@ async function removeFromSession(session) {
     window.__CODEX_ONE_CLICK_SKIN_DISABLED__ = true;
     const state = window.__CODEX_ONE_CLICK_SKIN_STATE__;
     if (state?.cleanup) return state.cleanup();
+    window.__MIKU_COMPOSER_FX__?.cleanup?.();
     document.documentElement?.classList.remove('codex-one-click-skin');
     document.documentElement?.style.removeProperty('--skin-art');
     document.getElementById('codex-one-click-skin-style')?.remove();
@@ -156,20 +165,35 @@ async function verifySession(session) {
       return { x: Math.round(value.x), y: Math.round(value.y), width: Math.round(value.width), height: Math.round(value.height) };
     };
     const layer = document.getElementById('codex-one-click-skin-layer');
-    const composer = document.querySelector('.composer-surface-chrome, [data-testid="composer"], [contenteditable="true"]');
+    const state = window.__CODEX_ONE_CLICK_SKIN_STATE__;
+    const visible = el => el.clientWidth > 0 && el.clientHeight > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const selector = '.composer-surface-chrome, [data-composer-surface], [data-composer-layout][data-composer-surface-variant]';
+    const surfaces = [...document.querySelectorAll(selector)].filter(el => {
+      const editor = el.querySelector('[data-codex-composer], .ProseMirror, [contenteditable="true"][role="textbox"], textarea');
+      return visible(el) && editor?.closest(selector) === el;
+    });
+    const fxReady = surfaces.length > 0 && surfaces.every(el => {
+      const layers = el.querySelectorAll(':scope > canvas[data-miku-fx]');
+      const fx = layers[0];
+      return layers.length === 1 && fx.dataset.mikuFx === state?.version &&
+        getComputedStyle(fx).pointerEvents === 'none' && fx.getAttribute('aria-hidden') === 'true' &&
+        fx.clientWidth > 0 && fx.clientHeight > 0;
+    });
     const result = {
       installed: document.documentElement.classList.contains('codex-one-click-skin'),
-      version: window.__CODEX_ONE_CLICK_SKIN_STATE__?.version ?? null,
+      version: state?.version ?? null,
+      mainWindow: Boolean(document.querySelector('main')),
       stylePresent: Boolean(document.getElementById('codex-one-click-skin-style')),
       layerPresent: Boolean(layer),
       layerPointerEvents: layer ? getComputedStyle(layer).pointerEvents : null,
-      composer: box(composer),
+      composer: box(surfaces[0]),
+      composerEffects: fxReady && state?.composer?.version === '2.0.0',
       sidebar: box(document.querySelector('aside.app-shell-left-panel')),
       viewport: { width: innerWidth, height: innerHeight },
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     };
-    result.pass = result.installed && result.version === '0.1.0' && result.stylePresent &&
-      result.layerPresent && result.layerPointerEvents === 'none' && Boolean(result.composer) &&
+    result.pass = result.installed && result.version === '2.0.0' && result.stylePresent &&
+      result.layerPresent && result.layerPointerEvents === 'none' && result.composerEffects &&
       Boolean(result.sidebar) && !result.overflow;
     return result;
   })()`);
@@ -198,14 +222,17 @@ async function runOneShot(options) {
       const result = options.mode === "remove"
         ? await session.evaluate("!document.documentElement.classList.contains('codex-one-click-skin')")
         : await verifySession(session);
-      results.push({ targetId: target.id, title: target.title, result });
+      results.push({ targetId: target.id, result });
       if (options.screenshot) await capture(session, options.screenshot);
     } finally {
       session.close();
     }
   }
   console.log(JSON.stringify({ mode: options.mode, port: options.port, targets: results }, null, 2));
-  if (options.mode === "verify" && results.some((item) => !item.result.pass)) process.exitCode = 2;
+  if (options.mode === "verify") {
+    const windows = results.filter(item => item.result.mainWindow);
+    if (!windows.length || windows.some(item => !item.result.pass)) process.exitCode = 2;
+  }
 }
 
 async function runWatch(options) {
@@ -256,6 +283,10 @@ async function runWatch(options) {
   for (const session of sessions.values()) session.close();
 }
 
-const options = parseArgs(process.argv.slice(2));
-if (options.mode === "watch") await runWatch(options);
-else await runOneShot(options);
+export { loadPayload, verifySession, removeFromSession };
+
+if (process.argv[1] && path.relative(fileURLToPath(import.meta.url), path.resolve(process.argv[1])) === "") {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.mode === "watch") await runWatch(options);
+  else await runOneShot(options);
+}

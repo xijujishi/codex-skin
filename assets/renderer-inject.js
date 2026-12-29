@@ -1,5 +1,6 @@
 ((cssText, artDataUrl) => {
   const stateKey = "__CODEX_ONE_CLICK_SKIN_STATE__";
+  const version = "2.0.0";
   const styleId = "codex-one-click-skin-style";
   const layerId = "codex-one-click-skin-layer";
   window.__CODEX_ONE_CLICK_SKIN_DISABLED__ = false;
@@ -8,6 +9,9 @@
   previous?.observer?.disconnect();
   if (previous?.timer) clearInterval(previous.timer);
   if (previous?.scheduled) clearTimeout(previous.scheduled);
+  // The injector inlines the same file used by the offline preview.
+  __SKIN_COMPOSER_JS__
+  const composer = window.__MIKU_COMPOSER_FX__;
 
   function ensure() {
     if (window.__CODEX_ONE_CLICK_SKIN_DISABLED__) return;
@@ -24,20 +28,25 @@
       (document.head || root).appendChild(style);
     }
     if (style.textContent !== cssText) style.textContent = cssText;
-    style.dataset.version = "0.1.0";
+    if (style.disabled) style.disabled = false;
+    style.dataset.version = version;
 
-    const main = document.querySelector("main.main-surface") || document.querySelector("main");
-    const home = document.querySelector('[role="main"]:has([data-testid="home-icon"])');
-    const voice = document.querySelector('[class*="realtime-voice-thread"]');
+    const main = document.querySelector("main[data-app-shell-main-surface],main.main-surface") || document.querySelector("main");
+    const homes = new Set(document.querySelectorAll('[role="main"]:has([data-testid="home-icon"],.heading-xl[data-feature="game-source"] > [class~="group/title"])'));
+    const voices = new Set(document.querySelectorAll('[class~="group/realtime-voice-thread"]'));
+    if (!voices.size) {
+      const legacy = document.querySelector('[class*="realtime-voice-thread"]');
+      if (legacy) voices.add(legacy);
+    }
 
     document.querySelectorAll(".skin-home").forEach((node) => {
-      if (node !== home) node.classList.remove("skin-home");
+      if (!homes.has(node)) node.classList.remove("skin-home");
     });
     document.querySelectorAll(".skin-voice").forEach((node) => {
-      if (node !== voice) node.classList.remove("skin-voice");
+      if (!voices.has(node)) node.classList.remove("skin-voice");
     });
-    home?.classList.add("skin-home");
-    voice?.classList.add("skin-voice");
+    homes.forEach(node => node.classList.add("skin-home"));
+    voices.forEach(node => node.classList.add("skin-voice"));
 
     if (!main) return;
     let layer = document.getElementById(layerId);
@@ -60,6 +69,7 @@
   }
 
   function cleanup() {
+    composer?.cleanup();
     window.__CODEX_ONE_CLICK_SKIN_DISABLED__ = true;
     document.documentElement?.classList.remove("codex-one-click-skin");
     document.documentElement?.style.removeProperty("--skin-art");
@@ -84,7 +94,7 @@
   const observer = new MutationObserver(schedule);
   observer.observe(document.documentElement, { childList: true, subtree: true });
   const timer = setInterval(ensure, 5000);
-  window[stateKey] = { cleanup, observer, timer, scheduled, version: "0.1.0" };
+  window[stateKey] = { cleanup, observer, timer, scheduled, version, composer };
   ensure();
-  return { installed: true, version: "0.1.0" };
+  return { installed: true, version };
 })(__SKIN_CSS_JSON__, __SKIN_ART_JSON__)

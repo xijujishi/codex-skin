@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:">
+<title>Codex Skin 2.0 · 输入框动效预览</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px/1.5 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:#d7ffff;--aqua:#5be6de;--rose:#ff779f}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:36px 18px;background:radial-gradient(ellipse at 25% 20%,#12455377,transparent 64%),radial-gradient(ellipse at 83% 90%,#54203d47,transparent 56%),#071b28}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.25;background-image:radial-gradient(circle at 3px 3px,#7ceaea60 .85px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(110deg,#000,transparent 70%)}
+main{width:min(736px,100%);min-width:0}
+header,.below,.tools,.right,.left,.id{display:flex;align-items:center}
+header,.below,.tools{justify-content:space-between}
+header{padding:0 3px;margin-bottom:19px}
+.logo{width:23px;height:19px;color:var(--aqua)}
+.id{gap:10px}
+h1{font:italic 800 19px/1 "Segoe UI",sans-serif;letter-spacing:.075em;margin:0}
+h1 i{color:var(--aqua)}
+h1 b{color:var(--rose);font-variant-numeric:tabular-nums}
+.caption{font:600 10px/1.2 Consolas,monospace;letter-spacing:.15em;color:#8ab2bd;border-left:1px solid #85dacc4d;padding-left:11px}
+button{font:inherit;border:none;padding:3px 0;background:none;color:#a3d6d7;display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:12px}
+button:focus-visible{outline:2px solid var(--aqua);outline-offset:4px;border-radius:3px}
+button span{display:block;position:relative;width:30px;height:16px;border-radius:10px;background:#597781}
+button span::after{position:absolute;content:"";left:3px;top:3px;width:10px;height:10px;background:#f1ffff;border-radius:50%;transition:transform .2s}
+button[aria-pressed=true] span{background:#42d8cf}
+button[aria-pressed=true] span::after{transform:translateX(14px);background:#0a303e}
+.surface{position:relative;display:flex;flex-direction:column;overflow:auto;border-radius:22px;background:rgb(37,66,78);box-shadow:0 0 1px #fff3 inset}
+[data-composer-body]{position:relative;z-index:10}
+textarea{font:inherit;line-height:20px;display:block;resize:none;margin:14px 12px 0;width:calc(100% - 24px);min-height:40px;max-height:180px;height:40px;color:#e3ffff;caret-color:#6ff7ee;background:none;border:0;outline:none;padding:0;overflow:auto;scrollbar-width:thin}
+textarea::placeholder{color:#93b2ba;opacity:1}
+.surface:focus-within:not(:has([data-miku-fx])){box-shadow:inset 0 0 0 1px #95d6dd}
+.tools{height:44px;padding:8px;font-size:13px;line-height:1.15;white-space:nowrap;user-select:none}
+.left{gap:0;color:#fff2de}.right{gap:8px}.model{padding:0 9px 0 0;color:#d1f2f6;display:flex;align-items:center;gap:4px}
+.model em{font-style:normal;color:#c7a6ff}
+svg{display:block;flex-shrink:0}
+.circle{display:grid;place-items:center;border-radius:100%;width:28px;height:28px;color:#d7ffff}
+.mic{border:1px solid #419397;background:#245460}
+.voice{background:#d7ffff;color:#173743}
+.below{margin:17px 4px 0;gap:12px;flex-wrap:wrap;color:#99b7c0;font-size:12px}
+.below span:last-child{font-size:11px;color:#87a7b1}
+@media(max-width:570px){.caption{display:none}.model{font-size:12px;padding:0}.model em{display:none}.below{gap:6px}.tools{font-size:12px}.right{gap:5px}}
+@media(max-width:400px){.model{font-size:0;gap:0}.left{font-size:11px}}
+@media(prefers-reduced-motion:reduce){button span::after{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="id">
+<svg viewBox="0 0 24 20" class="logo" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1"><path d="M2 8v4m4-8v12M10 2v16m4-13v10m4-8v6"/><path d="M22 9v2" stroke="#ff779f"/></svg>
+<h1><i>CODEX</i> <b>SKIN</b></h1><span class="caption">COMPOSER &nbsp;2.0</span></div>
+<button type="button" id="switch" aria-pressed="true">输入框动效<span></span></button></header>
+<section class="surface" data-composer-layout="multiline" data-composer-surface-variant="default">
+<div data-composer-body>
+<textarea rows="2" data-codex-composer class="ProseMirror" placeholder="和 Codex 一起工作" aria-label="输入文字试试动效" spellcheck="false" autocomplete="off"></textarea>
+<div class="tools" aria-hidden="true">
+<div class="left"><span class="circle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M3 8h10M8 3v10"/></svg></span>完全访问</div>
+<div class="right">
+<span class="model"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M6 0 0 7h4l-1 5 8-8H7l1-4z"/></svg>选择模型</span>
+<span class="circle mic"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"><rect x="5" y="1.5" width="6" height="8.5" rx="3"/><path d="M2.5 8.5A5.7 5.7 0 0 0 13.5 8.5M8 12.8V15"/></svg></span>
+<span class="circle voice"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M2 6v4m3-7v10M8 4v8m3-6v4m3-3v2"/></svg></span>
+</div></div>
+</div>
+</section>
+<div class="below"><span>移动鼠标、点击，或输入几行字试试</span><span>本地预览 · 不会发送文字，工具栏仅作示意</span></div>
+</main>
+<script src="../assets/composer.js"></script>
+<script>
+const enable=window.__MIKU_COMPOSER_FX__.install;
+const toggle=document.getElementById('switch'), edit=document.querySelector('textarea');
+toggle.addEventListener('click',()=>{
+  const was=toggle.getAttribute('aria-pressed')==='true';
+  if(was)window.__MIKU_COMPOSER_FX__?.cleanup();else enable();
+  toggle.setAttribute('aria-pressed',String(!was));
+});
+function fit(){
+  edit.style.height='40px';
+  edit.style.height=Math.min(Math.max(edit.scrollHeight,40),180)+'px';
+}
+edit.addEventListener('input',fit);
+window.addEventListener('resize',fit);
+</script>
+</body></html>
